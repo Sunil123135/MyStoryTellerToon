@@ -1,0 +1,30 @@
+# Netlify configuration for My Story Teller Toon
+#
+# PHASE 1 (current): static front-end. next.config.mjs uses `output: "export"`,
+# which emits a fully static site to `out/`. Netlify serves it directly — no
+# secrets, no functions required. This is what deploys when you connect the repo.
+#
+# GOING LIVE (backend phases): remove `output: "export"` from next.config.mjs and
+# uncomment the @netlify/plugin-nextjs block below. Netlify's Next.js runtime then
+# serves SSR + Route Handlers (Auth.js, Stripe webhooks, Inngest endpoints) as
+# functions. Add every variable from .env.example under Site settings → Environment.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# --- Enable for the backend phases (SSR + Route Handlers) ---
+# [[plugins]]
+#   package = "@netlify/plugin-nextjs"
+# (and delete the `publish = "out"` line above — the plugin manages output)
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
